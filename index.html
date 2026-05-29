@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookVault — Sua Biblioteca Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0a06;
+    --cream: #f5f0e8;
+    --gold: #c8960c;
+    --gold-light: #f0c84a;
+    --rust: #b84a1e;
+    --sage: #4a6741;
+    --deep: #1a1208;
+    --warm-gray: #8a8070;
+    --paper: #faf7f2;
+    --card-bg: #ffffff;
+    --border: rgba(200,150,12,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(245,240,232,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 5vw;
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--ink); text-decoration: none; letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--gold); }
+  nav { display: flex; gap: 2rem; align-items: center; }
+  nav a {
+    font-size: 0.875rem; font-weight: 500; color: var(--warm-gray);
+    text-decoration: none; transition: color 0.2s;
+  }
+  nav a:hover { color: var(--ink); }
+  .cart-btn {
+    background: var(--ink); color: var(--cream);
+    border: none; border-radius: 6px; padding: 0.55rem 1.2rem;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, transform 0.15s;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .cart-btn:hover { background: var(--gold); color: var(--ink); transform: translateY(-1px); }
+  .cart-count {
+    background: var(--rust); color: white;
+    border-radius: 50%; width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: var(--ink);
+    position: relative; overflow: hidden;
+    padding: 100px 5vw 80px;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(200,150,12,0.15), transparent 70%),
+                radial-gradient(ellipse 40% 50% at 10% 80%, rgba(184,74,30,0.1), transparent 60%);
+  }
+  .hero-grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center; position: relative;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(200,150,12,0.15); border: 1px solid rgba(200,150,12,0.3);
+    color: var(--gold-light); border-radius: 20px;
+    padding: 0.3rem 1rem; font-size: 0.8rem; font-weight: 500;
+    margin-bottom: 1.5rem; animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--cream); letter-spacing: -0.03em;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero h1 em { color: var(--gold); font-style: italic; }
+  .hero p {
+    color: rgba(245,240,232,0.65); font-size: 1.1rem;
+    line-height: 1.7; margin: 1.5rem 0 2.5rem;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--gold); color: var(--ink);
+    border: none; border-radius: 8px; padding: 0.9rem 2rem;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,150,12,0.4); }
+  .btn-outline {
+    background: transparent; color: var(--cream);
+    border: 1px solid rgba(245,240,232,0.3); border-radius: 8px; padding: 0.9rem 2rem;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 3rem;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 700; color: var(--gold);
+  }
+  .stat-label { font-size: 0.8rem; color: rgba(245,240,232,0.5); }
+  .hero-books {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1rem; animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-book {
+    border-radius: 8px; overflow: hidden;
+    aspect-ratio: 2/3; position: relative;
+    transition: transform 0.3s;
+  }
+  .hero-book:hover { transform: translateY(-6px) rotate(-1deg); }
+  .hero-book:nth-child(2) { transform: translateY(20px); }
+  .hero-book:nth-child(2):hover { transform: translateY(14px) rotate(1deg); }
+
+  /* ─── SECTIONS ─── */
+  .section { padding: 80px 5vw; max-width: 1400px; margin: 0 auto; }
+  .section-full { padding: 80px 5vw; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 700; letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+  .section-sub { color: var(--warm-gray); font-size: 1rem; margin-bottom: 3rem; }
+
+  /* ─── CATEGORIES ─── */
+  .cats { background: var(--cream); }
+  .cat-list {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; gap: 0.75rem; flex-wrap: wrap;
+  }
+  .cat-pill {
+    padding: 0.5rem 1.3rem; border-radius: 24px;
+    border: 1.5px solid var(--border); background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; color: var(--ink);
+  }
+  .cat-pill:hover, .cat-pill.active {
+    background: var(--ink); color: var(--cream); border-color: var(--ink);
+  }
+
+  /* ─── BOOK GRID ─── */
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 2rem;
+  }
+  .book-card {
+    background: var(--card-bg); border-radius: 12px;
+    overflow: hidden; border: 1px solid rgba(0,0,0,0.06);
+    transition: transform 0.25s, box-shadow 0.25s;
+    cursor: pointer; position: relative;
+  }
+  .book-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+  }
+  .book-cover {
+    width: 100%; aspect-ratio: 3/4;
+    position: relative; overflow: hidden;
+  }
+  .book-cover-img {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    position: relative; overflow: hidden;
+    transition: transform 0.4s;
+  }
+  .book-card:hover .book-cover-img { transform: scale(1.03); }
+  .book-cover-text {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: flex-start; justify-content: flex-end;
+    padding: 1rem; z-index: 2;
+  }
+  .book-cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700; line-height: 1.3;
+    color: white; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    margin-bottom: 0.25rem;
+  }
+  .book-cover-author {
+    font-size: 0.7rem; color: rgba(255,255,255,0.75);
+  }
+  .book-badge {
+    position: absolute; top: 0.75rem; right: 0.75rem;
+    background: var(--rust); color: white;
+    font-size: 0.7rem; font-weight: 700; padding: 0.25rem 0.5rem;
+    border-radius: 4px; z-index: 3;
+  }
+  .book-info { padding: 1rem; }
+  .book-category {
+    font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--gold); margin-bottom: 0.3rem;
+  }
+  .book-title-card {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem; font-weight: 700; line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+  .book-rating {
+    display: flex; align-items: center; gap: 0.3rem;
+    margin-bottom: 0.75rem;
+  }
+  .stars { color: var(--gold); font-size: 0.75rem; }
+  .rating-count { font-size: 0.75rem; color: var(--warm-gray); }
+  .book-price-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .book-price {
+    font-size: 1.1rem; font-weight: 700; color: var(--ink);
+  }
+  .book-price-old {
+    font-size: 0.8rem; color: var(--warm-gray);
+    text-decoration: line-through; margin-left: 0.3rem;
+  }
+  .add-btn {
+    background: var(--ink); color: var(--cream);
+    border: none; border-radius: 6px;
+    padding: 0.4rem 0.85rem; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .add-btn:hover { background: var(--gold); color: var(--ink); }
+
+  /* ─── FEATURED BANNER ─── */
+  .featured-banner {
+    background: linear-gradient(135deg, var(--ink) 0%, #2a1a06 100%);
+    border-radius: 20px; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    position: relative; margin: 80px 5vw;
+    max-width: 1400px;
+  }
+  .featured-banner::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 50% 60% at 80% 50%, rgba(200,150,12,0.2), transparent);
+  }
+  .featured-content {
+    padding: 4rem; position: relative; z-index: 2;
+  }
+  .featured-tag {
+    display: inline-block;
+    background: var(--gold); color: var(--ink);
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; padding: 0.3rem 0.75rem; border-radius: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .featured-content h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900; color: var(--cream);
+    line-height: 1.2; margin-bottom: 1rem;
+  }
+  .featured-content p { color: rgba(245,240,232,0.65); line-height: 1.7; margin-bottom: 2rem; }
+  .featured-price {
+    font-size: 2rem; font-weight: 700; color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .featured-price span { font-size: 1rem; color: rgba(245,240,232,0.4); text-decoration: line-through; margin-left: 0.5rem; font-weight: 400; }
+  .featured-books-visual {
+    display: flex; align-items: center; justify-content: center;
+    gap: 1rem; padding: 3rem; position: relative; z-index: 2;
+  }
+
+  /* ─── TESTIMONIALS ─── */
+  .testimonials { background: var(--cream); padding: 80px 5vw; }
+  .test-grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .test-card {
+    background: white; border-radius: 12px;
+    padding: 1.5rem; border: 1px solid var(--border);
+  }
+  .test-stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 0.75rem; }
+  .test-text { font-size: 0.9rem; line-height: 1.7; color: var(--ink); margin-bottom: 1rem; font-style: italic; }
+  .test-author { display: flex; align-items: center; gap: 0.75rem; }
+  .test-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; color: white;
+  }
+  .test-name { font-weight: 600; font-size: 0.85rem; }
+  .test-role { font-size: 0.75rem; color: var(--warm-gray); }
+
+  /* ─── NEWSLETTER ─── */
+  .newsletter {
+    background: var(--ink); padding: 80px 5vw; text-align: center;
+  }
+  .newsletter h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 700; color: var(--cream);
+    margin-bottom: 1rem;
+  }
+  .newsletter p { color: rgba(245,240,232,0.6); margin-bottom: 2rem; }
+  .newsletter-form {
+    display: flex; gap: 0.75rem; justify-content: center; max-width: 500px; margin: 0 auto;
+  }
+  .newsletter-input {
+    flex: 1; padding: 0.85rem 1.25rem; border-radius: 8px;
+    border: 1px solid rgba(245,240,232,0.2); background: rgba(245,240,232,0.08);
+    color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none;
+  }
+  .newsletter-input::placeholder { color: rgba(245,240,232,0.35); }
+  .newsletter-input:focus { border-color: var(--gold); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--deep); padding: 50px 5vw 30px;
+    border-top: 1px solid rgba(200,150,12,0.15);
+  }
+  .footer-grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem;
+    margin-bottom: 3rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 900; color: var(--cream); margin-bottom: 1rem;
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-desc { font-size: 0.85rem; color: rgba(245,240,232,0.45); line-height: 1.7; }
+  .footer-col h4 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 1.2rem; }
+  .footer-col a { display: block; color: rgba(245,240,232,0.5); font-size: 0.85rem; text-decoration: none; margin-bottom: 0.6rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--cream); }
+  .footer-bottom {
+    max-width: 1400px; margin: 0 auto;
+    border-top: 1px solid rgba(245,240,232,0.08); padding-top: 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy { font-size: 0.8rem; color: rgba(245,240,232,0.3); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(13,10,6,0.75); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 16px; width: min(600px, 90vw);
+    max-height: 85vh; overflow-y: auto;
+    animation: scaleIn 0.25s ease;
+  }
+  .modal-img { width: 100%; height: 260px; object-fit: cover; }
+  .modal-body { padding: 2rem; }
+  .modal-category { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.5rem; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .modal-author { color: var(--warm-gray); font-size: 0.9rem; margin-bottom: 1rem; }
+  .modal-desc { font-size: 0.9rem; line-height: 1.8; color: #444; margin-bottom: 1.5rem; }
+  .modal-price-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .modal-price { font-size: 1.8rem; font-weight: 700; }
+  .modal-old { font-size: 1rem; color: var(--warm-gray); text-decoration: line-through; }
+  .modal-actions { display: flex; gap: 1rem; }
+  .modal-close { position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.2); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+  .modal-head { position: relative; }
+
+  /* ─── CART TOAST ─── */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 2000;
+    background: var(--ink); color: var(--cream);
+    padding: 1rem 1.5rem; border-radius: 10px;
+    font-size: 0.9rem; font-weight: 500;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.3s; border-left: 3px solid var(--gold);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.93); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-books { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .test-grid { grid-template-columns: 1fr; }
+    .featured-banner { grid-template-columns: 1fr; }
+    .featured-books-visual { display: none; }
+    nav { display: none; }
+  }
+  @media (max-width: 600px) {
+    .footer-grid { grid-template-columns: 1fr; }
+    .newsletter-form { flex-direction: column; }
+  }
+
+  .books-grid .book-card { animation: fadeUp 0.5s ease both; }
+  .books-grid .book-card:nth-child(1) { animation-delay: 0.05s; }
+  .books-grid .book-card:nth-child(2) { animation-delay: 0.10s; }
+  .books-grid .book-card:nth-child(3) { animation-delay: 0.15s; }
+  .books-grid .book-card:nth-child(4) { animation-delay: 0.20s; }
+  .books-grid .book-card:nth-child(5) { animation-delay: 0.25s; }
+  .books-grid .book-card:nth-child(6) { animation-delay: 0.30s; }
+  .books-grid .book-card:nth-child(7) { animation-delay: 0.35s; }
+  .books-grid .book-card:nth-child(8) { animation-delay: 0.40s; }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">Book<span>Vault</span></a>
+    <nav>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#bestsellers">Bestsellers</a>
+      <a href="#categorias">Categorias</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Carrinho <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-badge">✦ +200 leitores satisfeitos este mês</div>
+      <h1>Conhecimento que <em>transforma</em> sua vida</h1>
+      <p>Acesse nossa coleção premium de ebooks com conteúdo exclusivo em negócios, desenvolvimento pessoal, finanças, saúde e muito mais. Leitura instantânea, qualidade garantida.</p>
+      <div class="hero-actions">
+        <a href="#catalogo" class="btn-primary">Explorar catálogo</a>
+        <a href="#bestsellers" class="btn-outline">Ver bestsellers</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">25+</div>
+          <div class="stat-label">Ebooks exclusivos</div>
+        </div>
+        <div>
+          <div class="stat-num">4.9★</div>
+          <div class="stat-label">Avaliação média</div>
+        </div>
+        <div>
+          <div class="stat-num">PDF</div>
+          <div class="stat-label">Acesso imediato</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-books">
+      <div class="hero-book" style="background: linear-gradient(135deg,#1a4a2e,#0d2a18)">
+        <div style="padding:1.5rem;height:100%;display:flex;flex-direction:column;justify-content:space-between">
+          <div style="font-size:2.5rem">💰</div>
+          <div style="font-family:'Playfair Display',serif;color:white;font-size:0.95rem;font-weight:700;line-height:1.3">Riqueza com Propósito</div>
+        </div>
+      </div>
+      <div class="hero-book" style="background: linear-gradient(135deg,#4a1a2e,#2a0d18)">
+        <div style="padding:1.5rem;height:100%;display:flex;flex-direction:column;justify-content:space-between">
+          <div style="font-size:2.5rem">🧠</div>
+          <div style="font-family:'Playfair Display',serif;color:white;font-size:0.95rem;font-weight:700;line-height:1.3">Mente de Alta Performance</div>
+        </div>
+      </div>
+      <div class="hero-book" style="background: linear-gradient(135deg,#1a2a4a,#0d1828)">
+        <div style="padding:1.5rem;height:100%;display:flex;flex-direction:column;justify-content:space-between">
+          <div style="font-size:2.5rem">🚀</div>
+          <div style="font-family:'Playfair Display',serif;color:white;font-size:0.95rem;font-weight:700;line-height:1.3">Empreendedorismo Digital</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CATEGORIES ─── -->
+<section class="section-full cats" id="categorias" style="padding:30px 5vw">
+  <div class="cat-list">
+    <button class="cat-pill active" onclick="filterBooks('all',this)">Todos</button>
+    <button class="cat-pill" onclick="filterBooks('negocios',this)">📊 Negócios</button>
+    <button class="cat-pill" onclick="filterBooks('pessoal',this)">🧠 Desenvolvimento Pessoal</button>
+    <button class="cat-pill" onclick="filterBooks('financas',this)">💰 Finanças</button>
+    <button class="cat-pill" onclick="filterBooks('saude',this)">💚 Saúde & Bem-estar</button>
+    <button class="cat-pill" onclick="filterBooks('tecnologia',this)">💻 Tecnologia</button>
+    <button class="cat-pill" onclick="filterBooks('marketing',this)">📣 Marketing</button>
+    <button class="cat-pill" onclick="filterBooks('espiritualidade',this)">✨ Espiritualidade</button>
+  </div>
+</section>
+
+<!-- ─── CATALOG ─── -->
+<section id="catalogo">
+  <div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3rem">
+      <div>
+        <div class="section-title">Nosso Catálogo</div>
+        <div class="section-sub">Escolha seu próximo ebook e comece a ler agora mesmo</div>
+      </div>
+      <div style="color:var(--warm-gray);font-size:0.85rem" id="bookCount">Exibindo 25 livros</div>
+    </div>
+    <div class="books-grid" id="booksGrid"></div>
+  </div>
+</section>
+
+<!-- ─── FEATURED BANNER ─── -->
+<div class="featured-banner" style="margin:0 5vw 0;max-width:calc(100% - 10vw)">
+  <div class="featured-content">
+    <span class="featured-tag">🔥 Oferta especial</span>
+    <h2>Kit Completo de Desenvolvimento Pessoal</h2>
+    <p>Adquira os 5 melhores ebooks de desenvolvimento pessoal com desconto exclusivo. Transforme sua mentalidade, seus hábitos e seus resultados.</p>
+    <div class="featured-price">R$ 97,00 <span>R$ 197,00</span></div>
+    <button class="btn-primary" onclick="addKit()">Quero o kit completo →</button>
+  </div>
+  <div class="featured-books-visual" style="gap:0.75rem;padding:2rem">
+    <div style="width:80px;height:120px;background:linear-gradient(135deg,#1a3a2e,#0f2419);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2rem;transform:rotate(-5deg)">🧠</div>
+    <div style="width:90px;height:130px;background:linear-gradient(135deg,#2e1a3a,#19102a);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2.2rem">💫</div>
+    <div style="width:80px;height:120px;background:linear-gradient(135deg,#3a2a1a,#221508);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2rem;transform:rotate(4deg)">🎯</div>
+    <div style="width:75px;height:115px;background:linear-gradient(135deg,#1a2a3a,#0f1a24);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;transform:rotate(-3deg)">🌱</div>
+    <div style="width:80px;height:120px;background:linear-gradient(135deg,#3a1a1a,#240f0f);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2rem;transform:rotate(2deg)">🔥</div>
+  </div>
+</div>
+
+<!-- ─── BESTSELLERS STRIP ─── -->
+<section id="bestsellers" style="padding:60px 5vw 0">
+  <div style="max-width:1400px;margin:0 auto">
+    <div class="section-title" style="margin-bottom:0.5rem">Bestsellers da Semana</div>
+    <div class="section-sub">Os ebooks mais vendidos pelos nossos clientes</div>
+    <div id="bestsellersGrid" class="books-grid" style="margin-top:2rem"></div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<div class="testimonials">
+  <div style="max-width:1400px;margin:0 auto">
+    <div class="section-title">O que nossos leitores dizem</div>
+    <div class="section-sub">Mais de 2.000 leitores já transformaram suas vidas</div>
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-text">"Comprei o ebook de finanças pessoais e em 3 meses já consegui quitar minhas dívidas e começar a investir. Conteúdo incrível, muito prático!"</p>
+        <div class="test-author">
+          <div class="test-avatar" style="background:#4a6741">M</div>
+          <div><div class="test-name">Mariana Costa</div><div class="test-role">Designer Freelancer</div></div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-text">"O ebook de empreendedorismo me deu o empurrão que eu precisava para abrir meu negócio. Em 6 meses faturei R$ 30 mil! Recomendo demais."</p>
+        <div class="test-author">
+          <div class="test-avatar" style="background:#b84a1e">R</div>
+          <div><div class="test-name">Rafael Mendes</div><div class="test-role">Empreendedor</div></div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-text">"A qualidade do conteúdo é excepcional. Já comprei 8 ebooks aqui e todos superaram minhas expectativas. Vale cada centavo investido."</p>
+        <div class="test-author">
+          <div class="test-avatar" style="background:#c8960c">A</div>
+          <div><div class="test-name">Ana Paula Lima</div><div class="test-role">Professora</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── NEWSLETTER ─── -->
+<div class="newsletter">
+  <h2>Receba ofertas exclusivas</h2>
+  <p>Cadastre-se e ganhe 10% de desconto na sua primeira compra</p>
+  <div class="newsletter-form">
+    <input class="newsletter-input" type="email" placeholder="seu@email.com">
+    <button class="btn-primary" onclick="subscribeNewsletter()">Quero desconto</button>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">Book<span>Vault</span></div>
+      <p class="footer-desc">A maior plataforma de ebooks premium em português. Conhecimento de qualidade ao alcance de todos.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Categorias</h4>
+      <a href="#">Negócios</a>
+      <a href="#">Finanças</a>
+      <a href="#">Desenvolvimento Pessoal</a>
+      <a href="#">Saúde</a>
+      <a href="#">Tecnologia</a>
+    </div>
+    <div class="footer-col">
+      <h4>Empresa</h4>
+      <a href="#">Sobre nós</a>
+      <a href="#">Blog</a>
+      <a href="#">Afiliados</a>
+      <a href="#">Contato</a>
+    </div>
+    <div class="footer-col">
+      <h4>Suporte</h4>
+      <a href="#">FAQ</a>
+      <a href="#">Política de reembolso</a>
+      <a href="#">Termos de uso</a>
+      <a href="#">Privacidade</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 BookVault. Todos os direitos reservados.</div>
+    <div style="display:flex;gap:0.5rem">
+      <span style="font-size:1.2rem">🔒</span>
+      <span style="color:rgba(245,240,232,0.3);font-size:0.8rem">Pagamento 100% seguro</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── MODAL ─── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div id="modalCover" style="height:200px;display:flex;align-items:center;justify-content:center;border-radius:16px 16px 0 0;font-size:5rem"></div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-category" id="modalCategory"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-author" id="modalAuthor"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-price-row">
+        <div class="modal-price" id="modalPrice"></div>
+        <div class="modal-old" id="modalOld"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="modalAddBtn" style="flex:1">🛒 Adicionar ao Carrinho</button>
+        <button class="btn-outline" style="border-color:#ccc;color:#666" onclick="closeModalDirect()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="toast" id="toast"></div>
+
+<script>
+const books = [
+  { id:1, title:"Riqueza com Propósito", author:"Carlos Drummond", category:"financas", emoji:"💰", price:29.90, old:49.90, rating:4.9, reviews:234, badge:"Bestseller", desc:"Aprenda a construir riqueza de forma sustentável e com significado. Este guia prático revela as estratégias usadas por milionários brasileiros para crescer financeiramente sem abrir mão dos seus valores.", bg:"linear-gradient(135deg,#1a4a2e,#0d2a18)" },
+  { id:2, title:"Mente de Alta Performance", author:"Beatriz Santos", category:"pessoal", emoji:"🧠", price:24.90, old:39.90, rating:4.8, reviews:189, badge:"Novo", desc:"Descubra as técnicas neurocientíficas que os maiores atletas e líderes do mundo usam para maximizar sua capacidade mental. Foco, clareza e resultados extraordinários.", bg:"linear-gradient(135deg,#4a1a2e,#2a0d18)" },
+  { id:3, title:"Empreendedorismo Digital", author:"Paulo Ferreira", category:"negocios", emoji:"🚀", price:34.90, old:59.90, rating:4.9, reviews:312, badge:"Bestseller", desc:"O guia definitivo para criar e escalar um negócio digital do zero. Modelos de negócio comprovados, estratégias de aquisição de clientes e como chegar ao seu primeiro milhão online.", bg:"linear-gradient(135deg,#1a2a4a,#0d1828)" },
+  { id:4, title:"Investimentos para Iniciantes", author:"Fernanda Lima", category:"financas", emoji:"📈", price:19.90, old:34.90, rating:4.7, reviews:156, badge:null, desc:"Comece sua jornada de investimentos com segurança. Ações, FIIs, renda fixa e criptomoedas explicados de forma simples para quem nunca investiu antes.", bg:"linear-gradient(135deg,#2a4a1a,#18280d)" },
+  { id:5, title:"Produtividade Extrema", author:"Marcos Oliveira", category:"pessoal", emoji:"⚡", price:22.90, old:37.90, rating:4.8, reviews:201, badge:null, desc:"Metodologias práticas para triplicar sua produtividade em 30 dias. Sistema de gestão de tempo, técnicas de foco e como eliminar a procrastinação de vez.", bg:"linear-gradient(135deg,#4a3a1a,#2a200d)" },
+  { id:6, title:"Saúde Total", author:"Dra. Ana Costa", category:"saude", emoji:"💚", price:27.90, old:44.90, rating:4.9, reviews:278, badge:"Novo", desc:"O guia completo de saúde integrativa. Alimentação, exercícios, sono e saúde mental unidos num protocolo de 90 dias que vai transformar seu corpo e sua energia.", bg:"linear-gradient(135deg,#1a4a3a,#0d2822)" },
+  { id:7, title:"Python para Negócios", author:"Tech Masters", category:"tecnologia", emoji:"💻", price:39.90, old:64.90, rating:4.7, reviews:143, badge:null, desc:"Aprenda Python do zero com foco em aplicações de negócios. Automação, análise de dados e criação de ferramentas que vão economizar horas do seu trabalho.", bg:"linear-gradient(135deg,#2a1a4a,#180d2a)" },
+  { id:8, title:"Marketing Digital Avançado", author:"Julia Martins", category:"marketing", emoji:"📣", price:32.90, old:54.90, rating:4.8, reviews:267, badge:"Bestseller", desc:"Estratégias avançadas de marketing digital que as grandes empresas não querem que você saiba. Google Ads, Meta Ads, SEO e funis de vendas que convertem.", bg:"linear-gradient(135deg,#4a2a1a,#2a180d)" },
+  { id:9, title:"Liderança Transformadora", author:"Roberto Alves", category:"negocios", emoji:"👑", price:28.90, old:47.90, rating:4.9, reviews:198, badge:null, desc:"Como desenvolver as habilidades que separam líderes mediocres de líderes extraordinários. Comunicação, influência e a arte de inspirar equipes de alta performance.", bg:"linear-gradient(135deg,#3a1a4a,#200d2a)" },
+  { id:10, title:"Meditação Prática", author:"Lama Krishna", category:"espiritualidade", emoji:"🧘", price:17.90, old:29.90, rating:4.8, reviews:334, badge:null, desc:"Um guia moderno e prático para incorporar a meditação na rotina agitada do século XXI. Técnicas validadas pela ciência para reduzir stress e aumentar o bem-estar.", bg:"linear-gradient(135deg,#1a3a4a,#0d2028)" },
+  { id:11, title:"Copywriting que Vende", author:"Sandra Cruz", category:"marketing", emoji:"✍️", price:31.90, old:52.90, rating:4.9, reviews:223, badge:"Bestseller", desc:"O método completo para escrever textos que vendem. E-mails, páginas de vendas, posts e anúncios que transformam leitores em compradores compulsivos.", bg:"linear-gradient(135deg,#4a1a1a,#2a0d0d)" },
+  { id:12, title:"Imunidade Inabalável", author:"Dr. Pedro Sousa", category:"saude", emoji:"🛡️", price:23.90, old:39.90, rating:4.7, reviews:167, badge:null, desc:"Protocolo científico para fortalecer seu sistema imunológico naturalmente. Alimentação, suplementação e estilo de vida para nunca mais ficar doente.", bg:"linear-gradient(135deg,#1a4a1a,#0d280d)" },
+  { id:13, title:"Relacionamentos Saudáveis", author:"Psic. Clara Rocha", category:"pessoal", emoji:"❤️", price:25.90, old:42.90, rating:4.8, reviews:289, badge:"Novo", desc:"Entenda os padrões que sabotam seus relacionamentos e aprenda a construir conexões genuínas e duradouras. Para amor, amizade e família.", bg:"linear-gradient(135deg,#4a1a2a,#2a0d16)" },
+  { id:14, title:"Finanças para Mulheres", author:"Camila Torres", category:"financas", emoji:"💎", price:26.90, old:44.90, rating:4.9, reviews:312, badge:"Bestseller", desc:"Um guia financeiro criado especialmente para mulheres que querem independência financeira. Desde o básico até investimentos avançados, numa linguagem acessível e empoderada.", bg:"linear-gradient(135deg,#4a2a3a,#2a1620)" },
+  { id:15, title:"Criatividade Ilimitada", author:"Diego Campos", category:"pessoal", emoji:"🎨", price:21.90, old:36.90, rating:4.7, reviews:145, badge:null, desc:"Desbloqueie seu potencial criativo com exercícios e técnicas usadas pelos maiores criadores do mundo. Design thinking, resolução de problemas e inovação no dia a dia.", bg:"linear-gradient(135deg,#3a4a1a,#20280d)" },
+  { id:16, title:"Vendas de Alto Impacto", author:"Rodrigo Neto", category:"negocios", emoji:"🎯", price:33.90, old:55.90, rating:4.8, reviews:234, desc:"Sistema completo de vendas consultivas que vai dobrar seus resultados em 60 dias. Técnicas de negociação, gestão de objeções e como fechar qualquer negócio.", bg:"linear-gradient(135deg,#4a3a1a,#28200a)" },
+  { id:17, title:"Espiritualidade Moderna", author:"Mestre João Paulo", category:"espiritualidade", emoji:"✨", price:18.90, old:31.90, rating:4.8, reviews:198, badge:null, desc:"Conciliando espiritualidade e vida moderna. Práticas ancestrais adaptadas para o mundo contemporâneo que vão trazer paz, clareza e propósito para sua vida.", bg:"linear-gradient(135deg,#2a2a4a,#161628)" },
+  { id:18, title:"Gestão de Tempo Total", author:"Prof. Alberto Melo", category:"pessoal", emoji:"⏰", price:20.90, old:34.90, rating:4.6, reviews:178, badge:null, desc:"O sistema definitivo de gestão do tempo para pessoas ocupadas. Priorização, delegação e automação para você ter tempo para o que realmente importa.", bg:"linear-gradient(135deg,#1a3a3a,#0d2020)" },
+  { id:19, title:"Startups do Zero", author:"Bruno Farias", category:"negocios", emoji:"⚙️", price:36.90, old:59.90, rating:4.9, reviews:167, badge:"Novo", desc:"Como criar uma startup de sucesso do zero sem capital inicial. Validação de ideia, MVP, captação de investimento e escala. O roteiro completo para fundadores.", bg:"linear-gradient(135deg,#1a1a4a,#0d0d28)" },
+  { id:20, title:"Nutrição Funcional", author:"Nutricionista Paula", category:"saude", emoji:"🥗", price:22.90, old:38.90, rating:4.7, reviews:223, badge:null, desc:"Alimentação como medicina. Como usar a nutrição para prevenir doenças, aumentar energia e perder peso de forma sustentável sem dietas restritivas.", bg:"linear-gradient(135deg,#2a4a2a,#162816)" },
+  { id:21, title:"SEO Masterclass", author:"Tech Digital", category:"tecnologia", emoji:"🔍", price:37.90, old:62.90, rating:4.8, reviews:134, badge:null, desc:"Dominando o SEO em 2025. Técnicas avançadas para aparecer na primeira página do Google, aumentar o tráfego orgânico e converter visitantes em clientes.", bg:"linear-gradient(135deg,#3a2a4a,#201628)" },
+  { id:22, title:"Mindset Milionário", author:"Victor Hugo", category:"pessoal", emoji:"🏆", price:24.90, old:41.90, rating:4.9, reviews:356, badge:"Bestseller", desc:"A psicologia da riqueza. Como reprogramar sua mente para atrair abundância, superar crenças limitantes e criar a mentalidade dos mais ricos do mundo.", bg:"linear-gradient(135deg,#4a3a2a,#281e14)" },
+  { id:23, title:"Inteligência Emocional", author:"Psic. Renata Dias", category:"pessoal", emoji:"💙", price:23.90, old:39.90, rating:4.8, reviews:245, badge:null, desc:"Aprenda a identificar, compreender e gerenciar suas emoções e as dos outros. O guia prático de inteligência emocional para o sucesso pessoal e profissional.", bg:"linear-gradient(135deg,#1a2a4a,#0d1828)" },
+  { id:24, title:"E-commerce do Zero", author:"Loja Digital", category:"negocios", emoji:"🛒", price:38.90, old:64.90, rating:4.8, reviews:189, badge:null, desc:"Como criar e escalar uma loja online lucrativa. Escolha de produto, fornecedores, logística, marketing e atendimento. O guia completo do e-commerce nacional.", bg:"linear-gradient(135deg,#4a1a3a,#280d20)" },
+  { id:25, title:"Prosperidade Espiritual", author:"Padre Marcos", category:"espiritualidade", emoji:"🌟", price:16.90, old:27.90, rating:4.7, reviews:278, badge:null, desc:"A conexão entre fé, prosperidade e abundância. Como princípios espirituais podem guiar suas decisões financeiras e trazer paz enquanto você constrói riqueza.", bg:"linear-gradient(135deg,#3a3a1a,#20200d)" },
+];
+
+let cart = [];
+let activeFilter = 'all';
+
+function renderBooks(filter = 'all') {
+  const grid = document.getElementById('booksGrid');
+  const filtered = filter === 'all' ? books : books.filter(b => b.category === filter);
+  document.getElementById('bookCount').textContent = `Exibindo ${filtered.length} livros`;
+  grid.innerHTML = filtered.map(b => bookCard(b)).join('');
+}
+
+function renderBestsellers() {
+  const bestsellers = books.filter(b => b.badge === 'Bestseller').slice(0, 4);
+  document.getElementById('bestsellersGrid').innerHTML = bestsellers.map(b => bookCard(b)).join('');
+}
+
+function bookCard(b) {
+  return `
+  <div class="book-card" onclick="openModal(${b.id})">
+    <div class="book-cover">
+      <div class="book-cover-img" style="background:${b.bg}">
+        <div style="font-size:4rem;position:absolute;top:50%;left:50%;transform:translate(-50%,-60%)">${b.emoji}</div>
+        <div class="book-cover-text">
+          <div class="book-cover-title">${b.title}</div>
+          <div class="book-cover-author">${b.author}</div>
+        </div>
+      </div>
+      ${b.badge ? `<div class="book-badge">${b.badge}</div>` : ''}
+    </div>
+    <div class="book-info">
+      <div class="book-category">${categoryLabel(b.category)}</div>
+      <div class="book-title-card">${b.title}</div>
+      <div class="book-rating">
+        <span class="stars">${'★'.repeat(Math.floor(b.rating))}${b.rating % 1 ? '½' : ''}</span>
+        <span class="rating-count">(${b.reviews})</span>
+      </div>
+      <div class="book-price-row">
+        <div>
+          <span class="book-price">R$ ${b.price.toFixed(2).replace('.',',')}</span>
+          <span class="book-price-old">R$ ${b.old.toFixed(2).replace('.',',')}</span>
+        </div>
+        <button class="add-btn" onclick="event.stopPropagation();addToCart(${b.id})">+ Carrinho</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function categoryLabel(cat) {
+  const labels = { negocios:'📊 Negócios', pessoal:'🧠 Dev. Pessoal', financas:'💰 Finanças', saude:'💚 Saúde', tecnologia:'💻 Tecnologia', marketing:'📣 Marketing', espiritualidade:'✨ Espiritualidade' };
+  return labels[cat] || cat;
+}
+
+function filterBooks(cat, el) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  activeFilter = cat;
+  renderBooks(cat);
+}
+
+function addToCart(id, fromModal = false) {
+  const b = books.find(b => b.id === id);
+  if (!cart.find(c => c.id === id)) cart.push(b);
+  document.getElementById('cartCount').textContent = cart.length;
+  showToast(`✅ "${b.title}" adicionado ao carrinho!`);
+  if (fromModal) closeModalDirect();
+}
+
+function addKit() {
+  showToast('🎉 Kit Desenvolvimento Pessoal adicionado! (5 ebooks por R$ 97,00)');
+  document.getElementById('cartCount').textContent = parseInt(document.getElementById('cartCount').textContent) + 5;
+}
+
+function toggleCart() {
+  if (cart.length === 0) { showToast('🛒 Seu carrinho está vazio!'); return; }
+  const total = cart.reduce((s, b) => s + b.price, 0);
+  showToast(`💳 Total: R$ ${total.toFixed(2).replace('.',',')} — ${cart.length} item(s)`);
+}
+
+function openModal(id) {
+  const b = books.find(b => b.id === id);
+  document.getElementById('modalCover').style.background = b.bg;
+  document.getElementById('modalCover').innerHTML = `<span style="font-size:5rem">${b.emoji}</span>`;
+  document.getElementById('modalCategory').textContent = categoryLabel(b.category);
+  document.getElementById('modalTitle').textContent = b.title;
+  document.getElementById('modalAuthor').textContent = `Por ${b.author}`;
+  document.getElementById('modalDesc').textContent = b.desc;
+  document.getElementById('modalPrice').textContent = `R$ ${b.price.toFixed(2).replace('.',',')}`;
+  document.getElementById('modalOld').textContent = `R$ ${b.old.toFixed(2).replace('.',',')}`;
+  document.getElementById('modalAddBtn').onclick = () => addToCart(b.id, true);
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalDirect(); }
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function subscribeNewsletter() {
+  const el = document.querySelector('.newsletter-input');
+  if (el.value) { showToast('🎉 Cadastro realizado! Confira seu email.'); el.value = ''; }
+  else showToast('⚠️ Por favor, insira seu email.');
+}
+
+// INIT
+renderBooks();
+renderBestsellers();
+</script>
+</body>
+</html>
